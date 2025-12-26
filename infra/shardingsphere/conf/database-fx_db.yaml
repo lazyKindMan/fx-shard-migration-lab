@@ -1,0 +1,42 @@
+databaseName: fx_db
+
+dataSources:
+  ds0:
+    url: jdbc:mysql://mysql-ds0:3306/fx_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+  ds1:
+    url: jdbc:mysql://mysql-ds1:3306/fx_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+
+rules:
+  - !SHARDING
+    tables:
+      t_fx_order:
+        actualDataNodes: ds${0..1}.t_fx_order_${0..9}
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: db_custom
+        tableStrategy:
+          standard:
+            shardingColumn: ccy_pair
+            shardingAlgorithmName: tbl_custom
+
+    shardingAlgorithms:
+      db_custom:
+        type: CLASS_BASED
+        props:
+          strategy: STANDARD
+          algorithmClassName: com.lazyKindMan.sharding.algorithm.DbMurmurShardingAlgorithm
+          sharding-count: 2
+          seed: 1315423911
+
+      tbl_custom:
+        type: CLASS_BASED
+        props:
+          strategy: STANDARD
+          algorithmClassName: com.lazyKindMan.sharding.algorithm.TableMurmurShardingAlgorithm
+          sharding-count: 10
+          seed: 1315423911

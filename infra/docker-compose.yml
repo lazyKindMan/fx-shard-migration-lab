@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  mysql-ds0:
+    image: mysql:8.0
+    container_name: fx-mysql-ds0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Asia/Shanghai
+    ports:
+      - "33061:3306"
+    volumes:
+      - ./mysql/ds0-init.sql:/docker-entrypoint-initdb.d/001-init.sql
+    command: ["mysqld", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+
+  mysql-ds1:
+    image: mysql:8.0
+    container_name: fx-mysql-ds1
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Asia/Shanghai
+    ports:
+      - "33062:3306"
+    volumes:
+      - ./mysql/ds1-init.sql:/docker-entrypoint-initdb.d/001-init.sql
+    command: ["mysqld", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+
+  shardingsphere-proxy:
+    image: apache/shardingsphere-proxy:5.5.2
+    container_name: fx-ss-proxy
+    depends_on:
+      - mysql-ds0
+      - mysql-ds1
+    ports:
+      - "3307:3307"
+    environment:
+      PORT: 3307
+      JVM_OPTS: "-Djava.awt.headless=true"
+    volumes:
+      - ./shardingsphere/conf:/opt/shardingsphere-proxy/conf
+      - ./shardingsphere/ext-lib:/opt/shardingsphere-proxy/ext-lib
+    restart: unless-stopped
