@@ -35,8 +35,32 @@ services:
       - "3307:3307"
     environment:
       PORT: 3307
-      JVM_OPTS: "-Djava.awt.headless=true"
+      JAVA_TOOL_OPTIONS: >
+        -javaagent:/skywalking/skywalking-agent.jar
+        -Dskywalking.agent.service_name=shardingsphere-proxy
+        -Dskywalking.collector.backend_service=fx-skywalking-oap:11800
     volumes:
       - ./shardingsphere/conf:/opt/shardingsphere-proxy/conf
       - ./shardingsphere/ext-lib:/opt/shardingsphere-proxy/ext-lib
+      - ./shardingsphere/skywalking-agent/:/skywalking
     restart: unless-stopped
+  skywalking-oap:
+    image: apache/skywalking-oap-server:9.6.0
+    container_name: fx-skywalking-oap
+    ports:
+      - "11800:11800"   # agent 上报
+      - "12800:12800"   # UI 查询
+    environment:
+      SW_STORAGE: h2
+      TZ: Asia/Shanghai
+      SW_JVM_OPTS: "-Xms256m -Xmx512m"
+  skywalking-ui:
+    image: apache/skywalking-ui:9.6.0
+    container_name: fx-skywalking-ui
+    depends_on:
+      - skywalking-oap
+    ports:
+      - "8080:8080"
+    environment:
+      SW_OAP_ADDRESS: http://skywalking-oap:12800
+      TZ: Asia/Shanghai

@@ -12,6 +12,7 @@
 
     <modules>
         <module>fx-sharding-algorithm</module>
+        <module>fx-dubbo-test</module>
     </modules>
 
     <properties>
